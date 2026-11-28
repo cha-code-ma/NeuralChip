@@ -1,0 +1,81 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include "structs_enums.h"
+#include <stdarg.h>
+#include <time.h>
+float vec_mul(vec *v, vec *w) {
+    if (!(v->row_vec == true && w->row_vec == false && v->length == w->length && v->length > 0)) return 0;
+
+    float s = 0;
+    for (int i = 0; i < v->length; i++) {
+        s += v->value[i] * w->value[i];
+    }
+    return s;
+}
+
+vec *vec_init(int count, ...) {
+    vec *vector = calloc(1, sizeof(vec));
+    if (!vector) return NULL;
+
+    float *array = malloc(sizeof(float) * count);
+    if (!array) {
+        return NULL;
+    }
+    va_list args;
+    va_start(args, count);
+    for (int i = 0; i < count; i++) {
+        array[i] = (float)va_arg(args, double);
+    }
+    va_end(args);
+    vector->value = array;
+    return vector;
+}
+
+
+bool vec_not_zero(vec v) {
+    if (v.length == 0) return true;
+    for (int i = 0; i < v.length; i++) {
+        if (v.value[i] == 0.0f) {
+            return true;
+        }
+    }
+    return false;
+}
+
+vec *vec_rand(int length) {
+    //doe bij main: srand(unsigned)time(NULL))  for seed
+    vec *vector = calloc(1, sizeof(vec));
+    if (!vector) return NULL;
+    vector->value = malloc(sizeof(float) * length);
+    if (!vector->value) return NULL;
+    for (int i = 0; i < length; i ++) {
+        vector->value[i] = (rand() % 8) - 4;
+    }
+    vector->row_vec = true;
+    return vector;
+
+}
+
+vec *vec_add(vec *v, vec *w) {
+    if (!(v->length == w->length) && (v->row_vec == w->row_vec)) return NULL;
+    vec *x = malloc(sizeof(vec));
+    if (!x) return NULL;
+    x->row_vec = v->row_vec;
+    x->length = v->length + w->length;
+    for (int i = 0; i < v->length; i++) {
+        x->value[i] = v->value[i] + w->value[i];
+    }
+    return x;
+}
+
+vec *vec_sub(vec *v, vec *w) {
+    if (!(v->length == w->length) && (v->row_vec == w->row_vec)) return NULL;
+    vec *x = malloc(sizeof(vec));
+    if (!x) return NULL;
+    x->row_vec = v->row_vec;
+    x->length = v->length + w->length;
+    for (int i = 0; i < v->length; i++) {
+        x->value[i] = v->value[i] - w->value[i];
+    }
+    return x;
+}
