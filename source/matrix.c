@@ -3,11 +3,9 @@
 #include "structs_enums.h"
 #include <stdarg.h>
 #include <time.h>
-/*
-    input:
-    -int count means amount of rows.
-    - ...: means the rows (arrays), but they have to be malloced beforehand (no heap)
-*/
+
+
+
 matrix *matrix_init(int count, ...) {
     matrix *m = calloc(1, sizeof(matrix));
     if (!m) return NULL;
@@ -36,6 +34,7 @@ matrix *matrix_init(int count, ...) {
     return m;
 }
 
+
 matrix *matrix_init_identity(int dimension) {
     matrix *m = calloc(1, sizeof(matrix));
     if (!m) return NULL;
@@ -53,6 +52,7 @@ matrix *matrix_init_identity(int dimension) {
     m->row_length = dimension;
     return m;
 }
+
 
 matrix *matrix_init_random(int amount_rows, int amount_columns) {
     matrix *m = calloc(1, sizeof(matrix));
@@ -74,9 +74,8 @@ matrix *matrix_init_random(int amount_rows, int amount_columns) {
     return m;
 }
 
-/*
-    -gives new vector pointer
-*/
+
+
 vec *mul_matrix_vec(matrix *m, vec *vector) {
     if (m->column_length != vector->length && vector->row_vec == true) return NULL;
     vec *v = calloc(1, sizeof(vec));
@@ -97,9 +96,7 @@ vec *mul_matrix_vec(matrix *m, vec *vector) {
     return v;
 }
 
-/*
-    -gives new vector pointer
-*/
+
 vec *mul_vec_matrix(vec *vector, matrix *m) {
     if (m->column_length != vector->length && vector->row_vec == false) return NULL;
     vec *v = calloc(1, sizeof(vec));
@@ -120,6 +117,31 @@ vec *mul_vec_matrix(vec *vector, matrix *m) {
     return v;
 }
 
-matrix *mul_matrix_matrix(matrix *m, matrix *n) {
 
+matrix *mul_matrix_matrix(matrix *m, matrix *n) {
+    if (!(m->column_length == n->row_length)) return NULL;
+    matrix *new = malloc(sizeof(matrix));
+    if (!new) return NULL;
+    float **array = malloc(sizeof(float *) * m->row_length);
+    if(!array) return NULL;
+    float sum;
+    for (int i = 0; i < m->row_length; i++) {
+        array[i] = malloc(sizeof(float) * n->column_length);
+        if (!array[i]) return NULL;
+    }
+    for (int i = 0; i < m->row_length; i++) {
+            for (int j = 0; j < m->row_length; j++) {
+                sum = 0;
+                for (int x = 0; x < m->column_length; x++) {
+                    for (int y = 0; y < n->row_length; y++) {
+                        sum += m->value[i][x] * n->value[y][j];
+                    }
+                }
+                array[i][j] = sum;
+            }
+    }
+    new->value = array;
+    new->column_length = n->column_length;
+    new->row_length = m->row_length;
+    return new;
 }
