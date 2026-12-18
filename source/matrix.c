@@ -4,7 +4,17 @@
 #include <stdarg.h>
 #include <time.h>
 
+float **init_array(int row_count, int column_count) {
 
+    float **array = malloc(sizeof(float *) * column_count);
+    if (!array) return NULL;
+    for (int i = 0; i < column_count; i++) {
+        array[i] = calloc(1, sizeof(float) * row_count);
+        if (!array[i]) return NULL;
+
+    }
+    return array;
+}
 
 matrix *matrix_init(int count, ...) {
     matrix *m = calloc(1, sizeof(matrix));
@@ -145,3 +155,65 @@ matrix *mul_matrix_matrix(matrix *m, matrix *n) {
     new->row_length = m->row_length;
     return new;
 }
+
+vec *matrix_take_column(matrix *m, int index) {
+    vec *v = malloc(sizeof(vec));
+    if (!v) return NULL;
+    int column_l = m->column_length;
+    float * array = malloc(sizeof(float) * column_l);
+    if (!array) return NULL;
+    for (int i = 0; i < column_l; i++) {
+        v->value[i] = m->value[i][index];
+    }
+    v->value = array;
+    v->length = column_l;
+    v->row_vec = false;
+    return v;
+}
+
+vec *matrix_take_row(matrix *m, int index) {
+    vec *v = malloc(sizeof(vec));
+    if (!v) return NULL;
+    int row_l = m->row_length;
+    float * array = malloc(sizeof(float) * row_l);
+    if (!array) return NULL;
+    for (int i = 0; i < row_l; i++) {
+        v->value[i] = m->value[index][i];
+    }
+    v->value = array;
+    v->length = row_l;
+    v->row_vec = true;
+    return v;
+}
+
+matrix *matrix_slice_column(matrix *m, int start_index, int end_index) {
+    matrix *output = malloc(sizeof(matrix));
+    if (!output) return NULL;
+    int column_l = m->column_length;
+    int row_l = m->row_length;
+    if (start_index >= column_l || end_index > column_l || start_index >= end_index) return NULL;
+    float **array = init_array(column_l, end_index - start_index);
+    if (!array) return NULL;
+    output->value = array;
+    output->column_length = end_index - start_index;
+    output->row_length = row_l;
+    return output;
+}
+
+matrix *matrix_slice_row(matrix *m, int start_index, int end_index) {
+    matrix *output = malloc(sizeof(matrix));
+    if (!output) return NULL;
+    int column_l = m->column_length;
+    int row_l = m->row_length;
+    if (start_index >= row_l || end_index > row_l || start_index >= end_index) return NULL;
+    float **array = init_array(end_index- start_index, column_l);
+    if (!array) return NULL;
+    output->value = array;
+    output->column_length = column_l;
+    output->row_length = end_index- start_index;
+    return output;
+}
+
+
+
+

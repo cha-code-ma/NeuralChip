@@ -2,14 +2,9 @@
 #define VECTOR_H
 #include "structs_enums.h"
 
-
-
-
-
 float vec_mul(vec *v, vec *w);
 
 vec *vec_init(int count, ...);
-
 
 bool vec_not_zero(vec v);
 

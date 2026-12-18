@@ -28,4 +28,22 @@ vec *mul_vec_matrix(vec *vector, matrix *m);
 */
 matrix *mul_matrix_matrix(matrix *m, matrix *n);
 
+
+/*
+    -works like python's
+*/
+vec *matrix_take_column(matrix *m, int index);
+/*
+    -works like python's
+*/
+vec *matrix_take_row(matrix *m, int index);
+/*
+    -works like python's
+*/
+matrix *matrix_slice_column(matrix *m, int start_index, int end_index);
+/*
+    -works like python's
+*/
+matrix *matrix_slice_row(matrix *m, int start_index, int end_index);
+
 #endif
