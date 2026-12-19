@@ -11,20 +11,25 @@
 */
 matrix *matrix_init(int count, ...);
 
+matrix *new_matrix(int row_length, int column_length);
+
 matrix *matrix_init_identity(int dimension);
 
 matrix *matrix_init_random(int amount_rows, int amount_columns);
 
 /*
     -gives new vector pointer
+    -new vector
 */
 vec *mul_matrix_vec(matrix *m, vec *vector);
 /*
     -gives new vector pointer
+    -new vector
 */
 vec *mul_vec_matrix(vec *vector, matrix *m);
 /*
     -valid dimension: m->columncount == n->row_length
+    -new matrix
 */
 matrix *mul_matrix_matrix(matrix *m, matrix *n);
 
@@ -46,4 +51,14 @@ matrix *matrix_slice_column(matrix *m, int start_index, int end_index);
 */
 matrix *matrix_slice_row(matrix *m, int start_index, int end_index);
 
+/*
+    -transposes a matrix
+*/
+matrix *matrix_transpose(matrix *m);
+
+/*
+    -adds bias to matrix, even with multiple columns of x's
+    -same output matrix as input matrix.
+*/
+matrix *add_bias(matrix *m, vec* bias);
 #endif

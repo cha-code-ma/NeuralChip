@@ -16,6 +16,16 @@ float **init_array(int row_count, int column_count) {
     return array;
 }
 
+matrix *new_matrix(int row_length, int column_length) {
+    matrix *m = malloc(sizeof(matrix));
+    if (!m) return NULL;
+    m->column_length = column_length;
+    m->row_length = row_length;
+    m->value = init_array(row_length, column_length);
+    if (!m->value) return NULL;
+    return m;
+}
+
 matrix *matrix_init(int count, ...) {
     matrix *m = calloc(1, sizeof(matrix));
     if (!m) return NULL;
@@ -214,6 +224,32 @@ matrix *matrix_slice_row(matrix *m, int start_index, int end_index) {
     return output;
 }
 
+matrix *matrix_transpose(matrix *m) {
+    int column_l = m->column_length;
+    int row_l = m->row_length;
+    float **new_array = init_array(column_l, row_l);
+    if (!new_array) return NULL;
 
+    float **old_array = m->value;
+    for (int i = 0; i < column_l; i++) {
+        for (int j = 0; j < row_l; j++) {
+            new_array[i][j] = old_array[j][i];
+        }
+    }
+    free_array(old_array);
+    m->value = new_array;
+    m->row_length = column_l;
+    m->column_length = row_l;
+    return m;
+}
 
+matrix *add_bias(matrix *m, vec* bias) {
+    if (m->column_length != bias->length || bias->row_vec == true) return NULL;
+    for (int i = 0; i < m->column_length; i++) {
+        for (int j = 0; j < 2; j++) {
+            m->value[j][i] += bias->value[j];
+        }
+    }
+    return m;
+}
 

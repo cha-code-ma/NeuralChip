@@ -4,6 +4,7 @@
 
 float vec_mul(vec *v, vec *w);
 
+vec * vector_init(int length, bool row_vector);
 vec *vec_init(int count, ...);
 
 bool vec_not_zero(vec v);

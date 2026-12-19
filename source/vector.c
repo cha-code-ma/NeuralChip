@@ -13,6 +13,16 @@ float vec_mul(vec *v, vec *w) {
     return s;
 }
 
+vec * vector_init(int length, bool row_vector) {
+    vec *v = malloc(sizeof(vec));
+    if (!v) return NULL;
+    v->value = malloc(sizeof(float) * length);
+    if (!v->value) return NULL;
+    v->length = length;
+    v->row_vec = row_vector;
+    return v;
+}
+
 vec *vec_init(int count, ...) {
     vec *vector = calloc(1, sizeof(vec));
     if (!vector) return NULL;

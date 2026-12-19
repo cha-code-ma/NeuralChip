@@ -1,12 +1,18 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdbool.h>
+typedef enum input_t input_t;
 typedef enum activation_t activation_t;
 typedef struct vec vec;
 typedef struct matrix matrix;
 typedef struct neural_layer neural_layer;
 typedef struct neural neural;
 
+enum input_t {
+    scalair,
+    vector,
+    two_D_array
+};
 
 enum activation_t {
     ACT_SIGMOID
@@ -26,10 +32,10 @@ struct matrix {
 };
 
 struct neural_layer {
-    matrix weights; // R^ (shape output_size X inputsize )
+    matrix *weights; // R^ (shape output_size X inputsize )
     float *bias; //length: output_size
-    float *activation; //after activation function
-    float *z; //sum of lineair combination
+    matrix *activation; //after activation function
+    matrix *z; //sum of lineair combination
     int input_size;
     int ouput_size;
 
@@ -38,7 +44,7 @@ struct neural_layer {
 };
 
 struct neural {
-    neural_layer *layers;
+    neural_layer **layers;
     int num_layers;
     int input_size;
     int output_size;

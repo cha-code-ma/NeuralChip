@@ -1,7 +1,11 @@
 #ifndef FUNCTIONS_H
 #define FUNCTIONS_H
+#include "structs_enums.h"
 
-float sigmoid(float x);
+/*
+    -the output is the same object as the input.
+*/
+void * sigmoid(void *x, input_t type);
 
 
 
