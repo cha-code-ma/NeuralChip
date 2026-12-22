@@ -52,7 +52,8 @@ matrix *matrix_slice_column(matrix *m, int start_index, int end_index);
 matrix *matrix_slice_row(matrix *m, int start_index, int end_index);
 
 /*
-    -transposes a matrix
+    -transposes a matrix.
+    -same matrix
 */
 matrix *matrix_transpose(matrix *m);
 
@@ -61,4 +62,11 @@ matrix *matrix_transpose(matrix *m);
     -same output matrix as input matrix.
 */
 matrix *add_bias(matrix *m, vec* bias);
+
+/*
+    -copies matrix with its values
+*/
+matrix *copy_matrix(matrix *m) ;
+
+void free_matrix(matrix *m);
 #endif

@@ -202,10 +202,10 @@ matrix *matrix_slice_column(matrix *m, int start_index, int end_index) {
     int column_l = m->column_length;
     int row_l = m->row_length;
     if (start_index >= column_l || end_index > column_l || start_index >= end_index) return NULL;
-    float **array = init_array(column_l, end_index - start_index);
+    float **array = init_array(column_l, end_index - start_index+1);
     if (!array) return NULL;
     output->value = array;
-    output->column_length = end_index - start_index;
+    output->column_length = end_index - start_index+1;
     output->row_length = row_l;
     return output;
 }
@@ -251,5 +251,28 @@ matrix *add_bias(matrix *m, vec* bias) {
         }
     }
     return m;
+}
+
+matrix *copy_matrix(matrix *m) {
+    matrix *m_new = new_matrix(m->row_length, m->column_length);
+    if (!m_new) return NULL;
+    m_new->value = init_array(m->row_length, m->column_length);
+    if (!m_new->value) return NULL;
+    for (int i = 0; i < m->row_length; i++) {
+        for (int j = 0; j < m->column_length; j++) {
+            m_new->value[i][j] = m->value[i][j];
+        }
+    }
+    m_new->row_length = m->row_length;
+    m_new->column_length = m->column_length;
+    return m_new;
+}
+
+void free_matrix(matrix *m) {
+    for (int i = 0; i < m->row_length; i++) {
+        free(m->value[i]);
+    }
+    free(m->value);
+    free(m);
 }
 

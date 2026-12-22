@@ -38,7 +38,7 @@ struct neural_layer {
     matrix *z; //sum of lineair combination
     int input_size;
     int ouput_size;
-
+    
     activation_t activation_func;
 
 };

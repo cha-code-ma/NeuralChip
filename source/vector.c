@@ -4,7 +4,7 @@
 #include <stdarg.h>
 #include <time.h>
 float vec_mul(vec *v, vec *w) {
-    if (!(v->row_vec == true && w->row_vec == false && v->length == w->length && v->length > 0)) return 0;
+    if (!(v->row_vec == w->row_vec && v->length == w->length && v->length > 0)) return 0;
 
     float s = 0;
     for (int i = 0; i < v->length; i++) {
@@ -88,4 +88,35 @@ vec *vec_sub(vec *v, vec *w) {
         x->value[i] = v->value[i] - w->value[i];
     }
     return x;
+}
+
+bool vec_resize(vec *v, int length) {
+    float *temp = realloc(v->value, sizeof(float) * length);
+    if (!v->value) return false;
+    v->value = temp;
+    return true;
+}
+
+vec *vec_element_wise_mul(vec *v, vec *w) {
+    if (!(v->row_vec != true && w->row_vec == false && v->length == w->length && v->length > 0)) return 0;
+
+    vec *new_vec = vector_init(v->length, v->row_vec); if(!new_vec) return;
+
+    for (int i = 0; i < new_vec->length; i++) {
+        new_vec->value[i] = v->value[i] * w->value[i];
+    }
+    return new_vec;
+}
+
+vec *vec_copy(vec *v) {
+    vec *vec_new = vector_init(v->length, v->row_vec); if(!vec_new) return NULL;
+    for (int i = 0; i < v->length; i++) {
+        vec_new->value[i] = v->value[i];
+    }
+    return vec_new;
+}
+
+void vec_free(vec * v) {
+    free(v->value);
+    free(v);
 }

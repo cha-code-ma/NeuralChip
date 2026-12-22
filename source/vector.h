@@ -5,6 +5,7 @@
 float vec_mul(vec *v, vec *w);
 
 vec * vector_init(int length, bool row_vector);
+
 vec *vec_init(int count, ...);
 
 bool vec_not_zero(vec v);
@@ -16,7 +17,19 @@ vec *vec_rand(int length);
 
 vec *vec_add(vec *v, vec *w);
 
-
+/*
+    -return new vector
+*/
 vec *vec_sub(vec *v, vec *w);
 
+bool vec_resize(vec *v, int length);
+
+/*
+    returns new vector
+*/
+vec *vec_element_wise_mul(vec *v, vec *w);
+
+vec *vec_copy(vec *v);
+
+void vec_free(vec *v);
 #endif
