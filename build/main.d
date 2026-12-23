@@ -1,0 +1,5 @@
+build/main.o: source/main.c source/structs_enums.h \
+ source/neural_network.h source/matrix.h
+source/structs_enums.h:
+source/neural_network.h:
+source/matrix.h:

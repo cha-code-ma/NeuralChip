@@ -4,6 +4,13 @@
 #include <stdarg.h>
 #include <time.h>
 
+void free_array(float **array, int row_length) {
+    for (int i = 0; i< row_length; i++) {
+        free(array[i]);
+    }
+    free(array);
+}
+
 float **init_array(int row_count, int column_count) {
 
     float **array = malloc(sizeof(float *) * column_count);
@@ -26,7 +33,7 @@ matrix *new_matrix(int row_length, int column_length) {
     return m;
 }
 
-matrix *matrix_init(int count, ...) {
+matrix *matrix_init(int count, int width, ...) {
     matrix *m = calloc(1, sizeof(matrix));
     if (!m) return NULL;
 
@@ -35,14 +42,14 @@ matrix *matrix_init(int count, ...) {
 
     int column_length;
     va_list args;
-    va_start(args, count);
+    va_start(args, width);
     for (int i = 0; i < count; i++) {
 
         array[i] = (float *)va_arg(args, float *);
         if (i == 0) {
-            column_length = len(array[i]);
+            column_length = width;
         } else {
-            if (column_length != len(array[i])) {
+            if (column_length != width) {
                 return NULL;
             }
         }
@@ -89,6 +96,7 @@ matrix *matrix_init_random(int amount_rows, int amount_columns) {
         }
 
     }
+    m->value = array;
     m->column_length = amount_rows;
     m->row_length = amount_columns;
     return m;
@@ -144,18 +152,26 @@ matrix *mul_matrix_matrix(matrix *m, matrix *n) {
     if (!new) return NULL;
     float **array = malloc(sizeof(float *) * m->row_length);
     if(!array) return NULL;
+
     float sum;
     for (int i = 0; i < m->row_length; i++) {
         array[i] = malloc(sizeof(float) * n->column_length);
         if (!array[i]) return NULL;
+
     }
+
+    for (int i = 0; i < m->row_length; i++)
+
+    for (int k = 0; k < n->row_length; k++)
+
     for (int i = 0; i < m->row_length; i++) {
-            for (int j = 0; j < m->row_length; j++) {
+
+            for (int j = 0; j < n->column_length; j++) {
+
                 sum = 0;
-                for (int x = 0; x < m->column_length; x++) {
-                    for (int y = 0; y < n->row_length; y++) {
-                        sum += m->value[i][x] * n->value[y][j];
-                    }
+                for (int k = 0; k < m->column_length; k++) {
+
+                    sum += m->value[i][k] * n->value[k][j];
                 }
                 array[i][j] = sum;
             }
@@ -163,6 +179,7 @@ matrix *mul_matrix_matrix(matrix *m, matrix *n) {
     new->value = array;
     new->column_length = n->column_length;
     new->row_length = m->row_length;
+    printf("mulmatrix success\n");
     return new;
 }
 
@@ -236,7 +253,7 @@ matrix *matrix_transpose(matrix *m) {
             new_array[i][j] = old_array[j][i];
         }
     }
-    free_array(old_array);
+    free_array(old_array, m->row_length);
     m->value = new_array;
     m->row_length = column_l;
     m->column_length = row_l;
@@ -244,12 +261,14 @@ matrix *matrix_transpose(matrix *m) {
 }
 
 matrix *add_bias(matrix *m, vec* bias) {
+
     if (m->column_length != bias->length || bias->row_vec == true) return NULL;
     for (int i = 0; i < m->column_length; i++) {
         for (int j = 0; j < 2; j++) {
             m->value[j][i] += bias->value[j];
         }
     }
+    printf("biass added");
     return m;
 }
 
@@ -269,6 +288,7 @@ matrix *copy_matrix(matrix *m) {
 }
 
 void free_matrix(matrix *m) {
+    if (!m) return;
     for (int i = 0; i < m->row_length; i++) {
         free(m->value[i]);
     }
@@ -276,3 +296,17 @@ void free_matrix(matrix *m) {
     free(m);
 }
 
+void matrix_print(matrix *m) {
+    if (!m|| !m->value) {
+        printf("matrix doesnt exist");
+        return;
+    }
+    printf("matrix:\nrows=%d \t columns=%d\n", m->row_length, m->column_length);
+    for (int i = 0; i < m->row_length; i++) {
+        for (int j = 0; j < m->column_length; j++) {
+            printf("%f\t", m->value[i][j]);
+        }
+        printf("\n");
+    }
+    
+}

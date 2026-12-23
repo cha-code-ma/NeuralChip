@@ -9,7 +9,7 @@
     -int count means amount of rows.
     - ...: means the rows (arrays), but they have to be malloced beforehand (no heap)
 */
-matrix *matrix_init(int count, ...);
+matrix *matrix_init(int count, int width, ...);
 
 matrix *new_matrix(int row_length, int column_length);
 
@@ -69,4 +69,7 @@ matrix *add_bias(matrix *m, vec* bias);
 matrix *copy_matrix(matrix *m) ;
 
 void free_matrix(matrix *m);
+
+
+void matrix_print(matrix *m);
 #endif

@@ -1,22 +1,27 @@
+#ifndef STRUCTS_ENUMS_H
+#define STRUCTS_ENUMS_H
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdbool.h>
-typedef enum input_t input_t;
-typedef enum activation_t activation_t;
+
+
+typedef enum  {
+    scalair,
+    vector,
+    two_D_array
+}input_t;
+
+typedef enum  {
+    ACT_SIGMOID
+}activation_t;
+
+
 typedef struct vec vec;
 typedef struct matrix matrix;
 typedef struct neural_layer neural_layer;
 typedef struct neural neural;
 
-enum input_t {
-    scalair,
-    vector,
-    two_D_array
-};
-
-enum activation_t {
-    ACT_SIGMOID
-};
 
 
 struct vec {
@@ -33,12 +38,12 @@ struct matrix {
 
 struct neural_layer {
     matrix *weights; // R^ (shape output_size X inputsize )
-    float *bias; //length: output_size
+    vec *bias; //length: output_size
     matrix *activation; //after activation function
     matrix *z; //sum of lineair combination
     int input_size;
-    int ouput_size;
-    
+    int output_size;
+
     activation_t activation_func;
 
 };
@@ -49,5 +54,8 @@ struct neural {
     int input_size;
     int output_size;
     float learning_rate;
+    char **features_name; //length == input_size
+    char **targets_name; // length == output_size
 };
 
+#endif

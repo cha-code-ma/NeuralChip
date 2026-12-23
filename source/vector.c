@@ -52,16 +52,20 @@ bool vec_not_zero(vec v) {
     return false;
 }
 
-vec *vec_rand(int length) {
+vec *vec_rand(int length, bool row_vector) {
     //doe bij main: srand(unsigned)time(NULL))  for seed
-    vec *vector = calloc(1, sizeof(vec));
+    vec *vector = malloc(sizeof(vec));
     if (!vector) return NULL;
     vector->value = malloc(sizeof(float) * length);
     if (!vector->value) return NULL;
+    printf("vec_rand\n");
     for (int i = 0; i < length; i ++) {
-        vector->value[i] = (rand() % 8) - 4;
+        vector->value[i] = (float)((rand() % 8) - 4);
+        printf("%f\n", vector->value[i]);
     }
-    vector->row_vec = true;
+    printf("ECHTE WAAARDEN: %f\n",vector->value[0]);
+    printf("ECHTE WAAARDEN: %f\n",vector->value[1]);
+    vector->row_vec = row_vector;
     return vector;
 
 }
@@ -100,7 +104,7 @@ bool vec_resize(vec *v, int length) {
 vec *vec_element_wise_mul(vec *v, vec *w) {
     if (!(v->row_vec != true && w->row_vec == false && v->length == w->length && v->length > 0)) return 0;
 
-    vec *new_vec = vector_init(v->length, v->row_vec); if(!new_vec) return;
+    vec *new_vec = vector_init(v->length, v->row_vec); if(!new_vec) return NULL;
 
     for (int i = 0; i < new_vec->length; i++) {
         new_vec->value[i] = v->value[i] * w->value[i];
@@ -120,3 +124,20 @@ void vec_free(vec * v) {
     free(v->value);
     free(v);
 }
+
+void vector_print(vec * v) {
+    if (!v || !v->value) {
+        printf("vector doesnt exist\n");
+        return;
+    }
+    printf("vector: length = %d\n", v->length);
+    printf("values\n");
+    for (int i = 0; i < v->length; i++) {
+        if (i % 10 == 9) {
+            printf("\n");
+        } else {
+            printf("%f\t", v->value[i]);
+        }
+    }
+}
+
