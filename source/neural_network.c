@@ -24,53 +24,63 @@
 
 */
 
+/*
+    controls what comes in the terminal:
+*/
+void print_result(neural *network, matrix *input, matrix* output) {
+    int w = 16; //width of how the input/output columns are shown in terminal (chars)
+    printf("\nprinting the results:\n");
+    for (int l = 0; l < network->input_size; l++) {
+        printf("%-*s", w,network->features_name[l]);
 
+    }
 
+    printf("||");
+    for (int j = 0; j < network->output_size; j++) {
+        printf("%-*s", w,network->targets_name[j]);
+
+    }
+    printf("\n");
+    for (int i = 0; i < w*(network->input_size * network->output_size); i++) {
+        printf("=");
+    }
+    printf("\n");
+    for (int j = 0; j < output->column_length; j++) {
+        for (int l = 0; l < network->input_size; l++) {
+            printf("%-*.2f", w, roundf(100*input->value[j][l])/100 );
+
+        }
+        printf("||");
+        for (int k = 0; k < output->row_length; k++) {
+
+            printf("%-*.2f", w,  roundf(100*output->value[k][j])/100);
+
+        }
+        printf("\n");
+    }
+
+}
 
 void neural_guess(neural *network, matrix *features) {
     printf("guess\n");
     matrix *features_copy =copy_matrix(matrix_transpose(features)); //asuming features were in columns.
     matrix *next_input = features_copy;
     for (int i = 0; i < network->num_layers; i++) {
-        printf("in layer\n");
+
         neural_layer * layer = network->layers[i];
-        printf("this\n");
+
         if(layer->z) {free_matrix(layer->z);}
-        printf("before bias\n");
-        printf("layer->weights = %p\n", layer->weights);
-        matrix_print(layer->weights);
-        vector_print(layer->bias);
+
         layer->z = add_bias(mul_matrix_matrix(layer->weights, next_input), layer->bias);
-        printf("after bias\n");
-        matrix_print(layer->z);
+
+
         layer->activation = sigmoid(layer->z, two_D_array);
-        printf("sigmoid is fine\n");
+
         if (!layer->activation) return;
         free_matrix(next_input);
         next_input = copy_matrix(layer->activation); //each column is a sample
     }
-    printf("printing the output\n");
-    for (int l = 0; l < network->input_size; l++) {
-        printf("%s",network->features_name[l]);
-        printf("\t");
-    }
-    for (int j = 0; j < network->output_size; j++) {
-        printf("%s",network->targets_name[j]);
-        printf("\t");
-    }
-    printf("\n");
-    for (int j = 0; j < next_input->column_length; j++) {
-        for (int l = 0; l < network->input_size; l++) {
-            printf("%f", roundf(100*features->value[j][l])/100 );
-            printf("\t");
-        }
-        for (int k = 0; k < next_input->row_length; k++) {
-
-            printf("%f", roundf(100*next_input->value[k][j])/100);
-            printf("\t");
-        }
-        printf("\n");
-    }
+    print_result(network, features, next_input);
 
 }
 /*
@@ -175,12 +185,13 @@ neural_layer *neural_layer_init(int input_size, int output_size) {
     neural_layer *layer = malloc(sizeof(neural_layer)); if (!layer) return NULL;
     layer->activation = NULL;
     layer->weights = matrix_init_random(input_size, output_size);
-    printf("Does weights exist in initialisation:\n");
-    matrix_print(layer->weights);
+
+
     layer->activation_func = ACT_SIGMOID;
-    printf("output_size: %d", output_size);
+
     layer->bias = vec_rand(output_size, false);
-    vector_print(layer->bias);
+
+
     layer->input_size = input_size;
     layer->output_size = output_size;
     layer->z = NULL;

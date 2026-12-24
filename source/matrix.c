@@ -268,7 +268,7 @@ matrix *add_bias(matrix *m, vec* bias) {
             m->value[j][i] += bias->value[j];
         }
     }
-    printf("biass added");
+
     return m;
 }
 
@@ -308,5 +308,5 @@ void matrix_print(matrix *m) {
         }
         printf("\n");
     }
-    
+
 }

@@ -31,17 +31,17 @@ void *sigmoid(void *x, input_t type) {
         return v_new;
 
     case two_D_array:
-        printf("start sigmoid");
+
         matrix *m = (matrix *)x;
         matrix *m_new = new_matrix(m->row_length, m->column_length);
         if (!m_new) return NULL;
-        matrix_print(m);
+
         for (int i = 0; i < m->row_length; i++) {
             for (int j = 0; j < m->column_length; j++) {
                 m_new->value[i][j] = func_sigmoid(m->value[i][j]);
             }
         }
-        matrix_print(m_new);
+
         return m_new;
     }
     return NULL;

@@ -9,6 +9,7 @@
 int main(void) {
     srand((unsigned int)time(NULL));
     printf("start program\n");
+    //==========================================
     //you can change these variables:
     int input_size = 2;
     int output_size = 2;
@@ -27,12 +28,13 @@ int main(void) {
         targets_names[i] = malloc(sizeof(char) * 16); if(!targets_names[i]) return 1;
     }
     printf("names are malloced\n");
+    //==========================================
     //set the names manually here for features: (strcpy(feature_names[k], "TEXT")), max 15 letters
     strcpy(features_names[0], "price");
     strcpy(features_names[1], "area");
 
 
-    //=========================================
+
     //set the names manually here of targets: (strcpy(targets_names[k], "TEXT")), max 15 letters
     strcpy(targets_names[0], "big_home" );
     strcpy(targets_names[1], "small_home");
@@ -56,6 +58,8 @@ int main(void) {
 
     printf("neural network initialised\n");
     neural_guess(network, features);
+
+    printf("network done\n");
 
 
     return 0;

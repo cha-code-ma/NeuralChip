@@ -58,14 +58,14 @@ vec *vec_rand(int length, bool row_vector) {
     if (!vector) return NULL;
     vector->value = malloc(sizeof(float) * length);
     if (!vector->value) return NULL;
-    printf("vec_rand\n");
+
     for (int i = 0; i < length; i ++) {
         vector->value[i] = (float)((rand() % 8) - 4);
         printf("%f\n", vector->value[i]);
     }
-    printf("ECHTE WAAARDEN: %f\n",vector->value[0]);
-    printf("ECHTE WAAARDEN: %f\n",vector->value[1]);
+
     vector->row_vec = row_vector;
+    vector->length = length;
     return vector;
 
 }
