@@ -34,4 +34,18 @@ vec *vec_copy(vec *v);
 void vec_free(vec *v);
 
 void vector_print(vec * v);
+
+
+
+
+
+float vec_min(vec *v);
+
+float vec_max(vec *v);
+/*
+    -same vector
+*/
+void vec_transpose(vec *v);
+
+vec *vec_slice(vec *v, int start_index, int end_index);
 #endif

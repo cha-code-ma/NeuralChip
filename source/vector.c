@@ -60,7 +60,7 @@ vec *vec_rand(int length, bool row_vector) {
     if (!vector->value) return NULL;
 
     for (int i = 0; i < length; i ++) {
-        vector->value[i] = (float)((rand() % 8) - 4);
+        vector->value[i] = ((float)rand() / RAND_MAX - 0.5f) * 0.1f;
         printf("%f\n", vector->value[i]);
     }
 
@@ -83,11 +83,8 @@ vec *vec_add(vec *v, vec *w) {
 }
 
 vec *vec_sub(vec *v, vec *w) {
-    if (!(v->length == w->length) && (v->row_vec == w->row_vec)) return NULL;
-    vec *x = malloc(sizeof(vec));
-    if (!x) return NULL;
-    x->row_vec = v->row_vec;
-    x->length = v->length + w->length;
+    if (v->length != w->length) return NULL;
+    vec *x = vector_init(v->length, v->row_vec); if(!x) return NULL;
     for (int i = 0; i < v->length; i++) {
         x->value[i] = v->value[i] - w->value[i];
     }
@@ -141,3 +138,42 @@ void vector_print(vec * v) {
     }
 }
 
+float vec_min(vec *v) {
+    float min;
+    for (int i = 0; i < v->length; i++) {
+        if (i ==0){min = v->value[i]; continue;}
+        if (min > v->value[i]) {
+            min = v->value[i];
+        }
+    }
+    return min;
+
+}
+
+float vec_max(vec *v) {
+    float max;
+    for (int i = 0; i < v->length; i++) {
+        if (i ==0){max = v->value[i]; continue;}
+        if (max < v->value[i]) {
+            max = v->value[i];
+        }
+    }
+    return max;
+
+}
+
+void vec_transpose(vec *v) {
+    v->row_vec = !(v->row_vec);
+}
+/*
+    -copy. [start_index, end_index)
+*/
+vec *vec_slice(vec *v, int start_index, int end_index) {
+    if(!(end_index > start_index)) return NULL;
+    vec *copy = vector_init(end_index-start_index-1, v->row_vec); if(!copy) return NULL;
+    for (int i = start_index; i <end_index; i++) {
+        copy->value[i-start_index] = v->value[i];
+    }
+
+    return copy;
+}

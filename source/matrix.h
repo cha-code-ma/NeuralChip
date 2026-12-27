@@ -35,25 +35,25 @@ matrix *mul_matrix_matrix(matrix *m, matrix *n);
 
 
 /*
-    -works like python's
+    -works like python's,  copy
 */
 vec *matrix_take_column(matrix *m, int index);
 /*
-    -works like python's
+    -works like python's,  copy
 */
 vec *matrix_take_row(matrix *m, int index);
 /*
-    -works like python's
+    -works like python's,  copy
 */
 matrix *matrix_slice_column(matrix *m, int start_index, int end_index);
 /*
-    -works like python's
+    -works like python's,  copy
 */
 matrix *matrix_slice_row(matrix *m, int start_index, int end_index);
 
 /*
     -transposes a matrix.
-    -same matrix
+    -NEW matrix
 */
 matrix *matrix_transpose(matrix *m);
 
@@ -72,4 +72,11 @@ void free_matrix(matrix *m);
 
 
 void matrix_print(matrix *m);
+
+/*
+    -v has to be column, w has to be row vector
+*/
+matrix *matrix_from_vec_mul_vec(vec *v, vec *w);
+
+void *matrix_sub_matrix_elementwise(matrix *m, matrix *n, float learning_rate);
 #endif

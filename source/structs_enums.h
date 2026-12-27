@@ -13,7 +13,8 @@ typedef enum  {
 }input_t;
 
 typedef enum  {
-    ACT_SIGMOID
+    ACT_SIGMOID,
+    ACT_ReLU
 }activation_t;
 
 
@@ -39,8 +40,8 @@ struct matrix {
 struct neural_layer {
     matrix *weights; // R^ (shape output_size X inputsize )
     vec *bias; //length: output_size
-    matrix *activation; //after activation function
-    matrix *z; //sum of lineair combination
+    vec *activation; //after activation function
+    vec *z; //sum of lineair combination
     int input_size;
     int output_size;
 
@@ -50,6 +51,10 @@ struct neural_layer {
 
 struct neural {
     neural_layer **layers;
+    /*
+        -number of layers means number of hidden layers + output Layer
+        -So we also get that number amount of weights layers (matrices)
+    */
     int num_layers;
     int input_size;
     int output_size;
