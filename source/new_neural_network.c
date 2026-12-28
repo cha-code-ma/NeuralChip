@@ -40,7 +40,7 @@ vec *forward_propagation(neural *network, vec *input) {
         current_layer = network->layers[i];
         current_weights = current_layer->weights;
 
-       
+
         current_z = mul_matrix_vec(current_weights, current_input); if(!current_z) return NULL;
 
         vec *pointwise_sum = vec_add(current_z, current_layer->bias); if (!pointwise_sum) return NULL;
@@ -51,10 +51,13 @@ vec *forward_propagation(neural *network, vec *input) {
 
         current_layer->activation = current_activation;
         current_layer->z = current_z;
+        printf("z:\n");
+        vector_print(current_z);
 
         free(current_input);
 
         current_input = vec_copy(current_activation);
+
     }
 
     return current_input;
@@ -65,7 +68,7 @@ vec *forward_propagation(neural *network, vec *input) {
 vec *calculate_loss(vec *output, vec *target) {
     vec *l = vector_init(output->length, output->row_vec); if(!l) return NULL;
     for (int i = 0; i < l->length; i++) {
-        l->value[i] = powf(0.5*(output->value[i] - target->value[i]), 1); //2?
+        l->value[i] = (output->value[i] - target->value[i]); //2?
     }
     return l;
 }
@@ -105,43 +108,35 @@ void backward_propagation(neural *network, vec *input, vec *target) {
     vec_free(layer_before_activation);
     for (int i = network->num_layers-2; i >=0; i--) {
 
+        current_layer = network->layers[i];
+        later_layer = network->layers[i+1];
         if (i == 0) {
-            current_layer = network->layers[i];
-            later_layer = network->layers[i+1];
             layer_before_activation = input;
-            next_layer_weights_transpose = matrix_transpose(later_layer->weights); if(!next_layer_weights_transpose) return;
-            delta_L = mul_matrix_vec(next_layer_weights_transpose, delta_L_plus_1); if(!delta_L) return;
-            vec *temp = vec_element_wise_mul(delta_L, derivative_activation_function(current_layer->activation, current_layer->z, current_layer->activation_func));
-            if (!temp) return;
-            vec_free(delta_L);
-            delta_L = temp;
-            current_weight_matrix = current_layer->weights;
-        for (int j = 0; j < current_weight_matrix->row_length; j++) {
-            for (int k = 0; k < current_weight_matrix->column_length; k++) {
-                current_weight_matrix->value[i][j] -= learning_rate*delta_L->value[i]* layer_before_activation->value[j];
-            }
-        }
-            continue;
+
+        } else {
+            layer_before_activation = before_layer->activation;
+            before_layer = network->layers[i-1];
+
         }
         delta_L_plus_1 = vec_copy(delta_L);
         vec_free(delta_L);
-        current_layer = network->layers[i];
-        before_layer = network->layers[i-1];
-        later_layer = network->layers[i+1];
-        layer_before_activation = before_layer->activation;
         next_layer_weights_transpose = matrix_transpose(later_layer->weights); if(!next_layer_weights_transpose) return;
         delta_L = mul_matrix_vec(next_layer_weights_transpose, delta_L_plus_1); if(!delta_L) return;
         vec *temp = vec_element_wise_mul(delta_L, derivative_activation_function(current_layer->activation, current_layer->z, current_layer->activation_func));
         if (!temp) return ;
         vec_free(delta_L);
         delta_L = temp;
+
+
         current_weight_matrix = current_layer->weights;
         for (int j = 0; j < current_weight_matrix->row_length; j++) {
             for (int k = 0; k < current_weight_matrix->column_length; k++) {
-                current_weight_matrix->value[i][j] -= learning_rate*delta_L->value[i]* layer_before_activation->value[j];
+                current_weight_matrix->value[i][k] -= learning_rate*delta_L->value[i]* layer_before_activation->value[k];
             }
         }
-
+        for (int w = 0; w < current_layer->bias->length; w++) {
+            current_layer->bias->value[w] -= learning_rate* delta_L->value[i];
+        }
     }
     if (delta_L) vec_free(delta_L);
     if (delta_L_plus_1) vec_free(delta_L_plus_1);
@@ -150,10 +145,13 @@ void backward_propagation(neural *network, vec *input, vec *target) {
     dus als je een pointer wil terug wil hebben, maak een COPY van de pointer zelfs!
 */
 bool split_data(neural*network, matrix *features_targets, vec **sample, vec** input, vec **target, int i) {
+
     *sample = matrix_take_row(features_targets, i); if(!sample) return false;
+
     *input = vec_slice(*sample, 0, network->input_size); if(!input) return false;
 
     vec_transpose(*sample); vec_transpose(*input);
+
     *target = vec_slice(*sample, network->input_size, network->input_size + network->output_size); if(!target) return false;
 
     return true;
@@ -169,6 +167,7 @@ void train(neural *network, matrix *features_targets, int repitision) {
     printf("start train\n");
     for (int k = 0; k <repitision; k++) {
         for (int i = 0; i< features_targets->row_length; i++) {
+
             bool check = split_data(network, features_targets, &sample, &input, &target, i); if(!check) return;
 
 
@@ -187,7 +186,7 @@ neural_layer *neural_layer_init(int input_size, int output_size, activation_t ac
 
     layer->activation_func = act_func;
 
-    layer->bias = vec_rand(output_size, false);
+    layer->bias = vec_rand(input_size, false);
 
 
     layer->input_size = input_size;
@@ -213,8 +212,8 @@ neural *neural_init(int num_layers, int input_size, int output_size, int hidden_
 
     neural_layer **layer = malloc(sizeof(neural_layer*)*num_layers); if(!layer) return NULL;
     for (int i = 0; i < num_layers; i++) {
-        if (i == 0) layer[i] = neural_layer_init(input_size, hidden_layer_width, act_func);
-        else if (i == num_layers -1) layer[i] = neural_layer_init(hidden_layer_width, output_size, ACT_SIGMOID);
+        if (i == 0) layer[i] = neural_layer_init(hidden_layer_width, input_size, act_func);
+        else if (i == num_layers -1) layer[i] = neural_layer_init(output_size, hidden_layer_width, ACT_SIGMOID);
         else layer[i] = neural_layer_init(hidden_layer_width, hidden_layer_width, act_func);
     }
     network->layers = layer;
@@ -223,7 +222,7 @@ neural *neural_init(int num_layers, int input_size, int output_size, int hidden_
 }
 
 void print_result(neural *network, matrix *input, vec** outputs) {
-    int w = 16; //width of how the input/output columns are shown in terminal (chars)
+    int w = 12; //width of how the input/output columns are shown in terminal (chars)
     printf("\nprinting the results:\n");
     for (int l = 0; l < network->input_size; l++) {
         printf("%-*s", w,network->features_name[l]);
@@ -264,6 +263,7 @@ void neural_guess(neural *network, matrix *features) {
     vec *feature;
 
     for (int i = 0; i < features->column_length; i++) {
+
         feature = matrix_take_row(features, i); if(!feature) return;
 
         output = forward_propagation(network, feature); if(!output) return;
@@ -278,7 +278,7 @@ void neural_guess(neural *network, matrix *features) {
 
 
     }
-
+    printf("print result\n");
     print_result(network, features, outputs);
 
 }
@@ -292,7 +292,7 @@ void print_weights(neural *network) {
     }
 }
 
-void matrix_normalize_features(matrix *m, bool hardcoded, float devide, int amount_feautures) {
+float *matrix_normalize_features(matrix *m, bool hardcoded, float devide, int amount_feautures) {
     float x_max = 100;
     float x_min = 0;
     for (int i = 0; i < amount_feautures; i++) {
@@ -311,4 +311,8 @@ void matrix_normalize_features(matrix *m, bool hardcoded, float devide, int amou
         }
 
     }
+    float *x = malloc(sizeof(float) *2); if(!x) return NULL;
+    x[0] = x_max;
+    x[1] = x_min;
+    return x;
 }

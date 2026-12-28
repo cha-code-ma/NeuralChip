@@ -4,6 +4,8 @@
 #include "structs_enums.h"
 
 
+void matrix_dimensions(matrix *m);
+
 /*
     input:
     -int count means amount of rows.
@@ -79,4 +81,6 @@ void matrix_print(matrix *m);
 matrix *matrix_from_vec_mul_vec(vec *v, vec *w);
 
 void *matrix_sub_matrix_elementwise(matrix *m, matrix *n, float learning_rate);
+
+
 #endif

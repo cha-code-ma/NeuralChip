@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include "structs_enums.h"
 #include "new_neural_network.h"
 #include <string.h>
@@ -12,80 +13,70 @@ int main(void) {
     printf("start program\n");
     //==========================================
     //you can change these variables:
-    int input_size = 2;
-    int output_size = 2;
-    int number_hidden_layers = 2;
-    int hidden_layers_width = 2;
-    float learning_rate = 0.5f;
-    int repeating_repititions = 2;
+    int input_size = column_count-1; //with one target (amount of features)
+    int output_size = 1; //amount of targets
+    int number_hidden_layers = 5;
+    int hidden_layers_width = 10;
+    float learning_rate = 0.01f;
+    int repeating_repititions = 1;
     bool global_normalisation = true;
     float devisor_normalisation = 1.0f;
     //=========================================
+    matrix *matrix_features;
+    matrix *matrix_data = new_matrix((int)data_count, (int)column_count); if(!matrix_data) return 1;
 
+    for (size_t i = 0; i < data_count; i++) {
+        const char *columns[]  =
+        {data[i].age, data[i].sex, data[i].bmi, data[i].bp,
+        data[i].s1, data[i].s2, data[i].s3, data[i].s4, data[i].s5, data[i].s6, data[i].target}; //make self
 
-    char **features_names = malloc(sizeof(char *)* input_size); if(!features_names) return 1;
-    for (int i = 0; i < input_size; i++) {
-        features_names[i] = malloc(sizeof(char) * 16); if(!features_names[i]) return 1;
+        for (size_t j = 0; j < column_count; j++) {
+            matrix_data->value[i][j] = strtof(columns[j], NULL);
+        }
     }
-    char **targets_names = malloc(sizeof(char *)* output_size); if(!targets_names) return 1;
-    for (int i = 0; i < output_size; i++) {
-        targets_names[i] = malloc(sizeof(char) * 16); if(!targets_names[i]) return 1;
+    float *max_min = matrix_normalize_features(matrix_data, false, 100.0f, matrix_data->column_length);
+    matrix_features = matrix_slice_column(matrix_data, 0, matrix_data->column_length-1);
+    if (!matrix_features) return 1;
+    //============================================
+    char **features_names = malloc(sizeof(char *)* column_count - output_size); if(!features_names) return 1;
+    char **target_names =  malloc(sizeof(char *)* output_size); if(!target_names) return 1;
+    for (int i = 0; i < (int)column_count; i++) {
+        if (i > input_size) {
+            target_names[i] = malloc(sizeof(char) *strlen(kolomnamen[i])); if(!target_names[i]) return 1;
+            strcpy(target_names[i],kolomnamen[i] );
+        }
+        features_names[i] = malloc(sizeof(char) *strlen(kolomnamen[i])); if(!features_names[i]) return 1;
+        strcpy(features_names[i],kolomnamen[i] );
     }
 
-    //==========================================
-    //set the names manually here for features: (strcpy(feature_names[k], "TEXT")), max 15 letters
-    strcpy(features_names[0], "price");
-    strcpy(features_names[1], "area");
 
-
-
-    //set the names manually here of targets: (strcpy(targets_names[k], "TEXT")), max 15 letters
-    strcpy(targets_names[0], "big_home" );
-    strcpy(targets_names[1], "small_home");
 
     //========================================
     //HERE COMES UR DATA (features): each row is a sample.
-    float *sample_1 = malloc(sizeof(float) * input_size);
-    sample_1[0] = 70.5f;
-    sample_1[1] = 10;
-    float *sample_2 = malloc(sizeof(float) * input_size);
-    sample_2[0] = 10;
-    sample_2[1] = 30;
 
-    matrix *features = matrix_init(2, 2, sample_1, sample_2);
 
-    float *d_sample_1 = malloc(sizeof(float) * (input_size+output_size));
-    d_sample_1[0] = sample_1[0];
-    d_sample_1[1] = sample_1[1];
-    d_sample_1[2] = 0.9f;
-    d_sample_1[3] = 0.1f;
-    float *d_sample_2 = malloc(sizeof(float) * (input_size+output_size));
-    d_sample_2[0] = sample_2[0];
-    d_sample_2[1] = sample_2[1];
-    d_sample_2[2] = 0.1f;
-    d_sample_2[3] = 0.9f;
 
-    matrix *features_targets = matrix_init(2, 4, d_sample_1, d_sample_2); if(!features_targets) return 1;
-    matrix_normalize_features(features, global_normalisation, devisor_normalisation, features->column_length);
-    matrix_normalize_features(features_targets, global_normalisation, devisor_normalisation, features->column_length);
+
+    //matrix *features_targets = matrix_init(2, 4, d_sample_1, d_sample_2); if(!features_targets) return 1;
+    //matrix_normalize_features(features, global_normalisation, devisor_normalisation, features->column_length);
+    //matrix_normalize_features(features_targets, global_normalisation, devisor_normalisation, features->column_length);
 
     neural *network = neural_init(number_hidden_layers, input_size,
                                 output_size, hidden_layers_width, learning_rate,
-                                features_names, targets_names, ACT_ReLU);
+                                features_names, target_names, ACT_ReLU);
 
     //=================
         //TEST
-
+        //matrix_print(matrix_data);
 
     //============
 
 
 
-    neural_guess(network, features);
+    neural_guess(network, matrix_features);
 
-    train(network, features_targets, repeating_repititions);
+    train(network, matrix_data, repeating_repititions);
 
-    neural_guess(network, features);
+    neural_guess(network, matrix_features);
     return 0;
 }
-

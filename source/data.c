@@ -4,6 +4,21 @@
 
 #include <stddef.h>
 
+static const char *const kolomnamen[] = {
+    "age",
+    "sex",
+    "bmi",
+    "bp",
+    "s1",
+    "s2",
+    "s3",
+    "s4",
+    "s5",
+    "s6",
+    "target",
+};
+static const size_t column_count = 11;
+
 typedef struct {
     const char *age;
     const char *sex;

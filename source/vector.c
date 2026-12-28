@@ -64,9 +64,10 @@ vec *vec_rand(int length, bool row_vector) {
     if (!vector) return NULL;
     vector->value = malloc(sizeof(float) * length);
     if (!vector->value) return NULL;
-
+    float scale = 0.1f;
     for (int i = 0; i < length; i ++) {
-        vector->value[i] = ((float)rand() / RAND_MAX - 0.5f) * 0.1f;
+        float u = ((float)rand() / ((float)RAND_MAX + 1.0f)) * scale;
+        vector->value[i] = u - 0.05f;
     }
 
     vector->row_vec = row_vector;
@@ -191,11 +192,19 @@ void vec_transpose(vec *v) {
     -copy. [start_index, end_index)
 */
 vec *vec_slice(vec *v, int start_index, int end_index) {
+
     if(!(end_index > start_index)) return NULL;
-    vec *copy = vector_init(end_index-start_index-1, v->row_vec); if(!copy) return NULL;
+
+    vec *copy = vector_init(end_index-start_index, v->row_vec); if(!copy) return NULL;
+
     for (int i = start_index; i <end_index; i++) {
+
         copy->value[i-start_index] = v->value[i];
     }
 
     return copy;
+}
+
+void vec_length(vec *v) {
+    printf("vec length: %d\n", v->length);
 }

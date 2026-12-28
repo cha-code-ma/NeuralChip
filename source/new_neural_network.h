@@ -26,7 +26,7 @@ neural *neural_init(int num_layers, int input_size, int output_size, int hidden_
 
 void print_weights(neural *network);
 
-void matrix_normalize_features(matrix *m, bool hardcoded, float devide, int amount_feautures);
+float *matrix_normalize_features(matrix *m, bool hardcoded, float devide, int amount_feautures);
 
 
 

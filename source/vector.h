@@ -48,4 +48,6 @@ float vec_max(vec *v);
 void vec_transpose(vec *v);
 
 vec *vec_slice(vec *v, int start_index, int end_index);
+
+void vec_length(vec *v);
 #endif

@@ -5,6 +5,12 @@
 #include <time.h>
 #include "vector.h"
 #include <math.h>
+
+void matrix_dimensions(matrix *m) {
+    printf("dimensions: %d x %d\n", m->row_length, m->column_length);
+}
+
+
 void free_array(float **array, int row_length) {
     for (int i = 0; i< row_length; i++) {
         free(array[i]);
@@ -82,6 +88,7 @@ matrix *matrix_init_identity(int dimension) {
 
 
 matrix *matrix_init_random(int amount_rows, int amount_columns) {
+    float scale = sqrtf(6.0f /( amount_columns));      // of sqrtf(2.0f/input_size) voor ReLU
     matrix *m = calloc(1, sizeof(matrix));
     if (!m) return NULL;
 
@@ -89,11 +96,14 @@ matrix *matrix_init_random(int amount_rows, int amount_columns) {
     if (!array) return NULL;
 
     for (int i = 0; i < amount_rows; i++) {
-        array[i] = calloc(1, sizeof(float) *amount_columns);
+        // betere uniform in [0,1):
+
+        array[i] = calloc(amount_columns , sizeof(float));
         if (!array[i]) return NULL;
         for (int j = 0; j < amount_columns; j++) {
-            float scale = sqrtf(1.0f /( amount_columns+amount_rows));      // of sqrtf(2.0f/input_size) voor ReLU
-            array[i][j] = ((float)rand()/RAND_MAX - 0.5f) * 2.0f * scale;
+            float u = (float)rand() / ((float)RAND_MAX + 1.0f);
+
+            array[i][j] = (u -0.5f) * 2.0f * scale;
         }
 
     }
@@ -106,7 +116,8 @@ matrix *matrix_init_random(int amount_rows, int amount_columns) {
 
 
 vec *mul_matrix_vec(matrix *m, vec *vector) {
-;
+    //matrix_dimensions(m);
+    //vec_length(vector);
     if (m->column_length != vector->length) return NULL;
     
     vec *v = vector_init(m->row_length, false);
@@ -115,7 +126,7 @@ vec *mul_matrix_vec(matrix *m, vec *vector) {
 
         for (int j = 0; j < m->column_length; j++) {
 
-            sum += m->value[i][j] * vector->value[i];
+            sum += m->value[i][j] * vector->value[j];
         }
 
     v->value[i] = sum;
@@ -132,10 +143,10 @@ vec *mul_vec_matrix(vec *vector, matrix *m) {
     if (!v->value) return NULL;
 
     float sum = 0;
-    for (int i = 0; i < m->column_length; i++) {
+    for (int i = 0; i < m->row_length; i++) {
         sum = 0;
         for (int j = 0; j < m->row_length; j++) {
-            sum += m->value[i][j] * vector->value[j];
+            sum += m->value[i][j] * vector->value[i];
         }
         v->value[i] = sum;
     }
@@ -311,3 +322,4 @@ matrix *matrix_sub_matrix_elementwise(matrix *m, matrix *n, float learning_rate)
     }
     return m_new;
 }
+
