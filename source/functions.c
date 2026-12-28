@@ -69,7 +69,6 @@ vec *derivative_sigmoid_v(vec *a) {
 vec *ReLU(vec *v) {
     vec *w = vector_init(v->length, v->row_vec); if(!w) return NULL;
     for (int i = 0; i < v->length; i++) {
-        float x = 0;
         if (v->value[i] > 0) {
             w->value[i] = v->value[i];
         } else {
@@ -85,7 +84,6 @@ vec *ReLU(vec *v) {
 vec *derivative_ReLU(vec *v) {
     vec *w = vector_init(v->length, v->row_vec); if(!w) return NULL;
     for (int i = 0; i < v->length; i++) {
-        float x = 0;
         if (v->value[i] > 0) {
             w->value[i] = 1.0f;
         } else {
@@ -107,6 +105,7 @@ vec *activation_function(vec *v, activation_t function) {
             return ReLU(v);
             break;
     }
+    return NULL;
 }
 /*
     input is activation (after activation function numbers) voor sigmoid,
@@ -123,4 +122,5 @@ vec *derivative_activation_function(vec *a, vec *z, activation_t function) {
             return derivative_ReLU(z);
             break;
     }
+    return NULL;
 }

@@ -14,12 +14,18 @@ float vec_mul(vec *v, vec *w) {
 }
 
 vec * vector_init(int length, bool row_vector) {
+    printf("1\n");
     vec *v = malloc(sizeof(vec));
+    printf("2\n");
     if (!v) return NULL;
+    printf("3\n");
     v->value = malloc(sizeof(float) * length);
+    printf("4\n");
     if (!v->value) return NULL;
+    printf("5\n");
     v->length = length;
     v->row_vec = row_vector;
+    printf("init\n");
     return v;
 }
 
@@ -71,14 +77,16 @@ vec *vec_rand(int length, bool row_vector) {
 }
 
 vec *vec_add(vec *v, vec *w) {
+
     if (!(v->length == w->length) && (v->row_vec == w->row_vec)) return NULL;
-    vec *x = malloc(sizeof(vec));
-    if (!x) return NULL;
-    x->row_vec = v->row_vec;
-    x->length = v->length + w->length;
+    vec *x = vector_init(v->length, v->row_vec); if(!x) return NULL;
+
+
     for (int i = 0; i < v->length; i++) {
+
         x->value[i] = v->value[i] + w->value[i];
     }
+
     return x;
 }
 
@@ -110,16 +118,32 @@ vec *vec_element_wise_mul(vec *v, vec *w) {
 }
 
 vec *vec_copy(vec *v) {
+    if (!v) { printf("vec copy not possible\n");return NULL;}
+    printf("start\n");
+    printf("st %d, %d\n", v->length, v->row_vec);
     vec *vec_new = vector_init(v->length, v->row_vec); if(!vec_new) return NULL;
+    printf("ssss\n");
     for (int i = 0; i < v->length; i++) {
         vec_new->value[i] = v->value[i];
     }
+    printf("copy done\n");
     return vec_new;
 }
 
 void vec_free(vec * v) {
-    free(v->value);
-    free(v);
+    printf("1\n");
+    if (v) {
+        printf("1\n");
+        if (!v->value) return;
+        printf("3\n");
+        free(v->value);
+        printf("4\n");
+        free(v);
+    }
+
+    printf("freeeee\n");
+    
+
 }
 
 void vector_print(vec * v) {

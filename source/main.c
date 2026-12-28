@@ -4,7 +4,7 @@
 #include <string.h>
 #include "matrix.h"
 #include <time.h>
-
+#include "vector.h"
 
 int main(void) {
     //(unsigned int)time(NULL))
@@ -17,7 +17,9 @@ int main(void) {
     int number_hidden_layers = 1;
     int hidden_layers_width = 2;
     float learning_rate = 0.5f;
-    int repeating_repititions = 100;
+    int repeating_repititions = 2;
+    bool global_normalisation = true;
+    float devisor_normalisation = 1.0f;
     //=========================================
 
 
@@ -75,16 +77,26 @@ int main(void) {
     d_sample_2[3] = 0.9f;
 
     matrix *features_targets = matrix_init(2, 4, d_sample_1, d_sample_2); if(!features_targets) return 1;
-    matrix_normalize_features(features, true, 100.0f, features->column_length);
-    matrix_normalize_features(features_targets, true, 100.0f, features->column_length);
+    matrix_normalize_features(features, global_normalisation, devisor_normalisation, features->column_length);
+    matrix_normalize_features(features_targets, global_normalisation, devisor_normalisation, features->column_length);
 
     neural *network = neural_init(number_hidden_layers, input_size,
                                 output_size, hidden_layers_width, learning_rate,
                                 features_names, targets_names, ACT_ReLU);
 
-    
+    //=================
+        //TEST
+
+
+    //============
+
+
+
     neural_guess(network, features);
 
-    train(network, features_targets, 2);
-    
+    train(network, features_targets, repeating_repititions);
+
     neural_guess(network, features);
+    return 0;
+}
+
