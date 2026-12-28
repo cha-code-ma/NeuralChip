@@ -106,19 +106,18 @@ matrix *matrix_init_random(int amount_rows, int amount_columns) {
 
 
 vec *mul_matrix_vec(matrix *m, vec *vector) {
-    printf("mat vec mul\n");
-    printf("mul: m:%d, v:%d\n", m->row_length, vector->length);
+;
     if (m->column_length != vector->length) return NULL;
     
     vec *v = vector_init(m->row_length, false);
     for (int i = 0; i < m->row_length; i++) {
         float sum = 0;
-        printf("per row: %d\n", i);
+
         for (int j = 0; j < m->column_length; j++) {
-            printf("%d\n", j);
+
             sum += m->value[i][j] * vector->value[i];
         }
-    printf("done\n");
+
     v->value[i] = sum;
     }
     return v;

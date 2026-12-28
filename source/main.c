@@ -14,7 +14,7 @@ int main(void) {
     //you can change these variables:
     int input_size = 2;
     int output_size = 2;
-    int number_hidden_layers = 1;
+    int number_hidden_layers = 2;
     int hidden_layers_width = 2;
     float learning_rate = 0.5f;
     int repeating_repititions = 2;
@@ -31,7 +31,7 @@ int main(void) {
     for (int i = 0; i < output_size; i++) {
         targets_names[i] = malloc(sizeof(char) * 16); if(!targets_names[i]) return 1;
     }
-    printf("names are malloced\n");
+
     //==========================================
     //set the names manually here for features: (strcpy(feature_names[k], "TEXT")), max 15 letters
     strcpy(features_names[0], "price");
@@ -52,19 +52,8 @@ int main(void) {
     sample_2[0] = 10;
     sample_2[1] = 30;
 
-    printf("sample_1 ptr = %p, sample_1[0] = %f\n", (void*)sample_1, sample_1[0]);
-    printf("sample_2 ptr = %p, sample_2[0] = %f\n", (void*)sample_2, sample_2[0]);
     matrix *features = matrix_init(2, 2, sample_1, sample_2);
-    printf("features->value[0] ptr = %p\n", (void*)features->value[0]);
-    printf("features->value[1] ptr = %p\n", (void*)features->value[1]);
-    printf("features->value[0][0] = %f\n", features->value[0][0]);
-    printf("features na init:\n");
-    for (int i = 0; i < 2; i++) {
-        for (int j = 0; j < 2; j++) {
-            printf("%f ", features->value[i][j]);
-        }
-        printf("\n");
-    }
+
     float *d_sample_1 = malloc(sizeof(float) * (input_size+output_size));
     d_sample_1[0] = sample_1[0];
     d_sample_1[1] = sample_1[1];
