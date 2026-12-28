@@ -5,7 +5,7 @@
 #include "matrix.h"
 #include <time.h>
 #include "vector.h"
-
+#include "data.c"
 int main(void) {
     //(unsigned int)time(NULL))
     srand(42);
