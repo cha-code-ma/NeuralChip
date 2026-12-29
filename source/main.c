@@ -18,9 +18,10 @@ int main(void) {
     int number_hidden_layers = 5;
     int hidden_layers_width = 10;
     float learning_rate = 0.01f;
-    int repeating_repititions = 1;
+    int repeating_repititions = 5;
     bool global_normalisation = true;
     float devisor_normalisation = 1.0f;
+    int show_rows = 5;
     //=========================================
     matrix *matrix_features;
     matrix *matrix_data = new_matrix((int)data_count, (int)column_count); if(!matrix_data) return 1;
@@ -71,9 +72,9 @@ int main(void) {
 
     //============
 
-
+    print_loss(network, matrix_data, show_rows);
     train(network, matrix_data, repeating_repititions);
-
-    neural_guess(network, matrix_features);
+    print_loss(network, matrix_data, show_rows);
+    neural_guess(network, matrix_features, show_rows);
     return 0;
 }

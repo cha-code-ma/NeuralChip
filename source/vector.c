@@ -107,8 +107,7 @@ bool vec_resize(vec *v, int length) {
 }
 
 vec *vec_element_wise_mul(vec *v, vec *w) {
-    if (!(v->row_vec != true && w->row_vec == false && v->length == w->length && v->length > 0)) return 0;
-
+    if (v->length != w->length) return NULL;
     vec *new_vec = vector_init(v->length, v->row_vec); if(!new_vec) return NULL;
 
     for (int i = 0; i < new_vec->length; i++) {
@@ -207,4 +206,23 @@ vec *vec_slice(vec *v, int start_index, int end_index) {
 
 void vec_length(vec *v) {
     printf("vec length: %d\n", v->length);
+}
+
+float vec_sum(vec *v) {
+    float sum = 0;
+    for (int i = 0; i < v->length;i++) {
+        sum += v->value[i];
+    }
+    return sum;
+}
+
+void vector_print_no_newline(vec * v) {
+    if (!v || !v->value) {
+        printf("vector doesnt exist\n");
+        return;
+    }
+
+    for (int i = 0; i < v->length; i++) {
+            printf("%.2f, ", v->value[i]);
+    }
 }

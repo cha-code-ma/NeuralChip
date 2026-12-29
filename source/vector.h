@@ -50,4 +50,7 @@ void vec_transpose(vec *v);
 vec *vec_slice(vec *v, int start_index, int end_index);
 
 void vec_length(vec *v);
+float vec_sum(vec *v);
+
+void vector_print_no_newline(vec * v);
 #endif

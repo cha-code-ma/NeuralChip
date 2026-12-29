@@ -221,8 +221,11 @@ neural *neural_init(int num_layers, int input_size, int output_size, int hidden_
 
 }
 
-void print_result(neural *network, matrix *input, vec** outputs) {
+void print_result(neural *network, matrix *input, vec** outputs, int show) {
     int w = 10; //width of how the input/output columns are shown in terminal (chars)
+    int amount_rows = 0;
+    if (show > 0) amount_rows = show;
+    else amount_rows = input->row_length;
     printf("\nprinting the results:\n");
 
     for (int l = 0; l < network->input_size; l++) {
@@ -240,7 +243,7 @@ void print_result(neural *network, matrix *input, vec** outputs) {
         printf("=");
     }
     printf("\n");
-    for (int j = 0; j < input->row_length; j++) {
+    for (int j = 0; j < amount_rows; j++) {
         for (int l = 0; l < network->input_size; l++) {
             printf("%-*.2f", w, roundf(100*input->value[j][l])/100 );
 
@@ -256,7 +259,11 @@ void print_result(neural *network, matrix *input, vec** outputs) {
 
 
 }
-void neural_guess(neural *network, matrix *features) {
+/*
+    show decides amount of samples shown
+    show = -1 means all
+*/
+void neural_guess(neural *network, matrix *features, int show) {
 
 
     vec **outputs = calloc(features->row_length, sizeof(vec *)); if(!outputs) return;
@@ -280,7 +287,7 @@ void neural_guess(neural *network, matrix *features) {
 
     }
 
-    print_result(network, features, outputs);
+    print_result(network, features, outputs, show);
 
 }
 
@@ -316,4 +323,59 @@ float *matrix_normalize_features(matrix *m, bool hardcoded, float devide, int am
     x[0] = x_max;
     x[1] = x_min;
     return x;
+}
+/*
+    features/targets each column
+    left feature, right targets
+    features, targets are output
+*/
+bool matrix_split_features_targets(matrix *m, int amount_features, matrix **features, matrix **target) {
+    *features = matrix_slice_column(m, 0, amount_features); if(!features) return false;
+    *target = matrix_slice_column(m, amount_features, m->column_length); if(!target) return false;
+    return true;
+
+}
+
+void print_loss(neural *network, matrix *matrix_data, int show_rows) {
+    float total_loss = 0;
+    matrix *features;
+    matrix *targets;
+    int amount_rows = 0;
+    if (show_rows > 0) amount_rows = show_rows;
+    else amount_rows = matrix_data->row_length;
+    matrix_split_features_targets(matrix_data, network->input_size, &features, &targets);
+
+    for (int i = 0; i < amount_rows; i++) {
+
+        vec *sample = matrix_take_row(features, i); if(!sample) return;
+
+        vec_transpose(sample);
+
+        vec *guess = forward_propagation(network, sample); if(!guess) return;
+
+        vec *real_target = matrix_take_row(targets, i);
+
+
+        vec* loss_v = vec_sub(real_target, guess); if(!loss_v) return;
+
+        vec *temptemp = vec_copy(loss_v); if(!temptemp) return;
+
+        vec *temp = vec_element_wise_mul(loss_v, temptemp); if(!temp) return;
+
+        float loss = vec_sum(temp);
+
+        printf("loss on sample %d: %f. Guess:", i, loss);
+        vector_print_no_newline(guess);
+        printf("Real:");
+        vector_print_no_newline(real_target);
+        printf("\n");
+        total_loss += loss;
+        vec_free(loss_v);
+        vec_free(temp);
+        vec_free(guess);
+        vec_free(real_target);
+    }
+    free_matrix(features);
+    free_matrix(targets);
+    printf("total loss: %f\n", total_loss);
 }

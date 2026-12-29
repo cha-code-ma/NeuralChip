@@ -45,7 +45,7 @@ vec *matrix_take_column(matrix *m, int index);
 */
 vec *matrix_take_row(matrix *m, int index);
 /*
-    -works like python's,  copy
+    -works like python's,  copy, [start_index, end_index)
 */
 matrix *matrix_slice_column(matrix *m, int start_index, int end_index);
 /*
