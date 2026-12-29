@@ -72,9 +72,6 @@ int main(void) {
     //============
 
 
-
-    neural_guess(network, matrix_features);
-
     train(network, matrix_data, repeating_repititions);
 
     neural_guess(network, matrix_features);

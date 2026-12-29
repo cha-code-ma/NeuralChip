@@ -51,8 +51,8 @@ vec *forward_propagation(neural *network, vec *input) {
 
         current_layer->activation = current_activation;
         current_layer->z = current_z;
-        printf("z:\n");
-        vector_print(current_z);
+
+
 
         free(current_input);
 
@@ -164,7 +164,7 @@ void train(neural *network, matrix *features_targets, int repitision) {
     vec *sample = NULL;
     vec *input = NULL;
     vec *target = NULL;
-    printf("start train\n");
+
     for (int k = 0; k <repitision; k++) {
         for (int i = 0; i< features_targets->row_length; i++) {
 
@@ -222,8 +222,9 @@ neural *neural_init(int num_layers, int input_size, int output_size, int hidden_
 }
 
 void print_result(neural *network, matrix *input, vec** outputs) {
-    int w = 12; //width of how the input/output columns are shown in terminal (chars)
+    int w = 10; //width of how the input/output columns are shown in terminal (chars)
     printf("\nprinting the results:\n");
+
     for (int l = 0; l < network->input_size; l++) {
         printf("%-*s", w,network->features_name[l]);
 
@@ -239,7 +240,7 @@ void print_result(neural *network, matrix *input, vec** outputs) {
         printf("=");
     }
     printf("\n");
-    for (int j = 0; j < input->column_length; j++) {
+    for (int j = 0; j < input->row_length; j++) {
         for (int l = 0; l < network->input_size; l++) {
             printf("%-*.2f", w, roundf(100*input->value[j][l])/100 );
 
@@ -256,13 +257,13 @@ void print_result(neural *network, matrix *input, vec** outputs) {
 
 }
 void neural_guess(neural *network, matrix *features) {
-    printf("guess\n");
 
-    vec **outputs = calloc(features->column_length, sizeof(vec *)); if(!outputs) return;
+
+    vec **outputs = calloc(features->row_length, sizeof(vec *)); if(!outputs) return;
     vec *output;
     vec *feature;
-
-    for (int i = 0; i < features->column_length; i++) {
+    
+    for (int i = 0; i < features->row_length; i++) {
 
         feature = matrix_take_row(features, i); if(!feature) return;
 
@@ -278,7 +279,7 @@ void neural_guess(neural *network, matrix *features) {
 
 
     }
-    printf("print result\n");
+
     print_result(network, features, outputs);
 
 }
@@ -301,7 +302,7 @@ float *matrix_normalize_features(matrix *m, bool hardcoded, float devide, int am
                 m->value[j][i] /= devide;
             }
         } else {
-            vec *feature = matrix_take_column(m, i); if(!feature) return;
+            vec *feature = matrix_take_column(m, i); if(!feature) return NULL;
             x_max = vec_max(feature);
             x_min = vec_min(feature);
             for (int j = 0; j < m->row_length; j++) {
