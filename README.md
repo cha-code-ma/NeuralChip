@@ -24,6 +24,9 @@ The hidden layers all have the same number of perceptrons, and the number of hid
 
 For now the data needs to be full; meaning no missing values, all numerical. Maybe later there will be checks in place for missing values (NULL)
 
+<img width="588" height="400" alt="image" src="https://github.com/user-attachments/assets/bc521efc-1f34-4ee6-b83a-f96ef10f506e" />
+
+
 ### Activation function
 
 The last layer always uses the sigmoid activation function, so the answer lies between 0 and 1. The reason for this choice is to see the output as a probability. The target has to be normalized.
