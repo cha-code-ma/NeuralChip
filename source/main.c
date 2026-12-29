@@ -13,18 +13,22 @@ int main(void) {
     printf("start program\n");
     //==========================================
     //you can change these variables:
-    int input_size = kolom_count-1; //with one target (amount of features)
-    int output_size = 1; //amount of targets
-    int number_hidden_layers = 5;
-    int hidden_layers_width = 10;
+    bool classification = true;
+    int number_hidden_layers = 2;
+    int hidden_layers_width = 8;
     float learning_rate = 0.01f;
-    int repeating_repititions = 5;
+    int repeating_repititions = 1000;
     bool global_normalisation = true;
     float devisor_normalisation = 1.0f;
     int show_rows_print = 5;
-    int width_tabel_print = max_string_length(kolomnamen, kolom_count);
+
     //=========================================
+
+    int width_tabel_print = max_string_length(kolomnamen, kolom_count);
+    int output_size = 1; //amount of targets
+    int input_size = kolom_count-1; //with one target (amount of features)
     matrix *matrix_features;
+
     matrix *matrix_data = new_matrix((int)data_count, (int)kolom_count); if(!matrix_data) return 1;
 
     for (size_t i = 0; i < data_count; i++) {
@@ -32,7 +36,9 @@ int main(void) {
             matrix_data->value[i][j] = strtof(data[i].fields[j], NULL);
         }
     }
-    float *max_min = matrix_normalize_features(matrix_data, false, 100.0f, matrix_data->column_length);
+
+    float **max_min = matrix_normalize_features(matrix_data, false, 100.0f, matrix_data->column_length, max_min);
+
     matrix_features = matrix_slice_column(matrix_data, 0, matrix_data->column_length-1);
     if (!matrix_features) return 1;
     //============================================
@@ -76,6 +82,6 @@ int main(void) {
     train(network, matrix_data, repeating_repititions);
     printf("\nAFTER TRAINING\n");
     print_loss(network, matrix_data, show_rows_print);
-    neural_guess(network, matrix_features, show_rows_print, width_tabel_print);
+    neural_guess(network, matrix_features, show_rows_print, width_tabel_print, max_min);
     return 0;
 }

@@ -221,7 +221,10 @@ neural *neural_init(int num_layers, int input_size, int output_size, int hidden_
 
 }
 
-void print_result(neural *network, matrix *input, vec** outputs, int show, int char_width) {
+void print_result(neural *network, matrix *input, vec** outputs, int show, int char_width, float **max_min) {
+    float *max = max_min[0];
+    float *min = max_min[1];
+
     int w = char_width; //width of how the input/output columns are shown in terminal (chars)
     int amount_rows = 0;
     if (show > 0) amount_rows = show;
@@ -251,7 +254,8 @@ void print_result(neural *network, matrix *input, vec** outputs, int show, int c
         printf("||");
         for (int k = 0; k < network->output_size; k++) {
             printf("\t");
-            printf("%-*.2f", w,  roundf(100*outputs[j]->value[k])/100);
+            int index = network->input_size+k;
+            printf("%-*.2f", w,  outputs[j]->value[k]*(max[index] - min[index]) - min[index]);
 
         }
         printf("\n");
@@ -263,7 +267,7 @@ void print_result(neural *network, matrix *input, vec** outputs, int show, int c
     show decides amount of samples shown
     show = -1 means all
 */
-void neural_guess(neural *network, matrix *features, int show, int char_width) {
+void neural_guess(neural *network, matrix *features, int show, int char_width, float **max_min) {
 
 
     vec **outputs = calloc(features->row_length, sizeof(vec *)); if(!outputs) return;
@@ -287,7 +291,7 @@ void neural_guess(neural *network, matrix *features, int show, int char_width) {
 
     }
 
-    print_result(network, features, outputs, show, char_width);
+    print_result(network, features, outputs, show, char_width, max_min);
 
 }
 
@@ -300,9 +304,9 @@ void print_weights(neural *network) {
     }
 }
 
-float *matrix_normalize_features(matrix *m, bool hardcoded, float devide, int amount_feautures) {
-    float x_max = 100;
-    float x_min = 0;
+float **matrix_normalize_features(matrix *m, bool hardcoded, float devide, int amount_feautures) {
+    float *x_max = malloc(sizeof(float) * amount_feautures); if (!x_max) return NULL;
+    float *x_min = malloc(sizeof(float) * amount_feautures); if (!x_min) return NULL;
     for (int i = 0; i < amount_feautures; i++) {
         if (hardcoded) {
             for (int j = 0; j < m->row_length; j++) {
@@ -310,16 +314,16 @@ float *matrix_normalize_features(matrix *m, bool hardcoded, float devide, int am
             }
         } else {
             vec *feature = matrix_take_column(m, i); if(!feature) return NULL;
-            x_max = vec_max(feature);
-            x_min = vec_min(feature);
+            x_max[i] = vec_max(feature);
+            x_min[i] = vec_min(feature);
             for (int j = 0; j < m->row_length; j++) {
 
-                m->value[j][i] = (m->value[j][i]- x_min)/ (x_max - x_min);
+                m->value[j][i] = (m->value[j][i]- x_min[i])/ (x_max[i] - x_min[i]);
             }
         }
 
     }
-    float *x = malloc(sizeof(float) *2); if(!x) return NULL;
+    float **x = malloc(sizeof(float *) *2); if(!x) return NULL;
     x[0] = x_max;
     x[1] = x_min;
     return x;

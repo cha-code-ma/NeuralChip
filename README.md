@@ -12,7 +12,7 @@ This neural network can be used on microcontrollers for certain decision-making 
 
 ## Progress
 
-- Neural network and backpropagation working — **CURRENT**
+- Neural network and backpropagation working — **DONE**
 - Initialize ESP32, see how it works, and add a sensor (camera or distance sensor) — **FUTURE**
 - Make some kind of simulation in C using SDL3 — **FUTURE**
 
@@ -22,11 +22,24 @@ We are using a basic neural network where the input and output sizes can be chos
 
 The hidden layers all have the same number of perceptrons, and the number of hidden layers can also be chosen.
 
+For now the data needs to be full; meaning no missing values, all numerical. Maybe later there will be checks in place for missing values (NULL)
+
 ### Activation function
 
 The last layer always uses the sigmoid activation function, so the answer lies between 0 and 1. The reason for this choice is to see the output as a probability. The target has to be normalized.
 
 For all other layers you can choose the activation function. You can choose between ReLU and sigmoid.
+
+
+## ESP32: microcontroller
+Possible electronics that may be used:
+- ESP32
+- ESP32-CAM (camera)
+- distance_sensor (sound-based)
+- servomotor
+
+## Simulation / Game
+
 
 ## Build / Run
 This is an explanation for linux users.
