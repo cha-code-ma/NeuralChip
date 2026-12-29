@@ -221,8 +221,8 @@ neural *neural_init(int num_layers, int input_size, int output_size, int hidden_
 
 }
 
-void print_result(neural *network, matrix *input, vec** outputs, int show) {
-    int w = 10; //width of how the input/output columns are shown in terminal (chars)
+void print_result(neural *network, matrix *input, vec** outputs, int show, int char_width) {
+    int w = char_width; //width of how the input/output columns are shown in terminal (chars)
     int amount_rows = 0;
     if (show > 0) amount_rows = show;
     else amount_rows = input->row_length;
@@ -239,7 +239,7 @@ void print_result(neural *network, matrix *input, vec** outputs, int show) {
 
     }
     printf("\n");
-    for (int i = 0; i < w*(network->input_size * network->output_size); i++) {
+    for (int i = 0; i < w*(network->input_size + network->output_size); i++) {
         printf("=");
     }
     printf("\n");
@@ -250,7 +250,7 @@ void print_result(neural *network, matrix *input, vec** outputs, int show) {
         }
         printf("||");
         for (int k = 0; k < network->output_size; k++) {
-
+            printf("\t");
             printf("%-*.2f", w,  roundf(100*outputs[j]->value[k])/100);
 
         }
@@ -263,7 +263,7 @@ void print_result(neural *network, matrix *input, vec** outputs, int show) {
     show decides amount of samples shown
     show = -1 means all
 */
-void neural_guess(neural *network, matrix *features, int show) {
+void neural_guess(neural *network, matrix *features, int show, int char_width) {
 
 
     vec **outputs = calloc(features->row_length, sizeof(vec *)); if(!outputs) return;
@@ -287,7 +287,7 @@ void neural_guess(neural *network, matrix *features, int show) {
 
     }
 
-    print_result(network, features, outputs, show);
+    print_result(network, features, outputs, show, char_width);
 
 }
 
@@ -364,11 +364,11 @@ void print_loss(neural *network, matrix *matrix_data, int show_rows) {
 
         float loss = vec_sum(temp);
 
-        printf("loss on sample %d: %f. Guess:", i, loss);
+        printf("loss on sample %d: %.2f. (GUESS:", i, loss);
         vector_print_no_newline(guess);
-        printf("Real:");
+        printf("REAL:");
         vector_print_no_newline(real_target);
-        printf("\n");
+        printf(")\n");
         total_loss += loss;
         vec_free(loss_v);
         vec_free(temp);

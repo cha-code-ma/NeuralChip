@@ -53,4 +53,6 @@ void vec_length(vec *v);
 float vec_sum(vec *v);
 
 void vector_print_no_newline(vec * v);
+
+int max_string_length(const char* const kolomnamen, int length);
 #endif

@@ -19,7 +19,7 @@ void backward_propagation(neural *network, vec *input, vec *target);
 
 void train(neural *network, matrix *features_targets, int repitision);
 
-void neural_guess(neural *network, matrix *features, int show);
+void neural_guess(neural *network, matrix *features, int show, int char_width);
 
 neural *neural_init(int num_layers, int input_size, int output_size, int hidden_layer_width,
                     float learning_rate, char**feautures_names, char**targets_names, activation_t act_func);

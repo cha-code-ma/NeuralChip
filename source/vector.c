@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "structs_enums.h"
 #include <stdarg.h>
 #include <time.h>
@@ -225,4 +226,14 @@ void vector_print_no_newline(vec * v) {
     for (int i = 0; i < v->length; i++) {
             printf("%.2f, ", v->value[i]);
     }
+}
+
+int max_string_length(const char* const *kolomnamen, int length) {
+    int max_length = 0;
+    for (int str = 0; str < length; str++) {
+        if ((int)strlen(kolomnamen[str]) > max_length) {
+            max_length = strlen(kolomnamen[str]);
+        }
+    }
+    return max_length;
 }
