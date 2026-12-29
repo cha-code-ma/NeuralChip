@@ -27,3 +27,15 @@ The hidden layers all have the same number of perceptrons, and the number of hid
 The last layer always uses the sigmoid activation function, so the answer lies between 0 and 1. The reason for this choice is to see the output as a probability. The target has to be normalized.
 
 For all other layers you can choose the activation function. You can choose between ReLU and sigmoid.
+
+## Build / Run
+This is an explanation for linux users.
+-Download python3.
+
+
+- To initialize add a .csv file to the input of a neural network:
+    First add your [file.csv] to the [../neuralchip/source] map and run this command in your terminal:
+    [python3 gen_csv.py file.csv data.c]
+    Then all your data is stored in [data.c], which will be used by [main.c]
+    Then go to [../neuralchip/] and type *make*
+    All C files should be compiled, so then we can run the program: [./build/program]
