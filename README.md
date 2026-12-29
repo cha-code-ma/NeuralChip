@@ -30,12 +30,18 @@ For all other layers you can choose the activation function. You can choose betw
 
 ## Build / Run
 This is an explanation for linux users.
+
 -Download python3.
 
 
 - To initialize add a .csv file to the input of a neural network:
-    First add your [file.csv] to the [../neuralchip/source] map and run this command in your terminal:
-    [python3 gen_csv.py file.csv data.c]
-    Then all your data is stored in [data.c], which will be used by [main.c]
-    Then go to [../neuralchip/] and type *make*
-    All C files should be compiled, so then we can run the program: [./build/program]
+
+    First add your `file.csv` to the `../neuralchip/source` map and run this command in your terminal:
+
+    `python3 gen_csv.py file.csv data.c`
+
+    Then all your data is stored in `data.c`, which will be used by `main.c`
+
+    Then go to `../neuralchip/` and type *make*
+
+    All C files should be compiled, so then we can run the program: `./build/program`
