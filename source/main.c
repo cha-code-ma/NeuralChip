@@ -28,11 +28,12 @@ int main(void) {
     int output_size = 1; //amount of targets
     int input_size = kolom_count-1; //with one target (amount of features)
     matrix *matrix_features;
-
+    //SET ALL DATA INTO MATRIX!
     matrix *matrix_data = new_matrix((int)data_count, (int)kolom_count); if(!matrix_data) return 1;
 
     for (size_t i = 0; i < data_count; i++) {
         for (size_t j = 0; j < kolom_count; j++) {
+
             matrix_data->value[i][j] = strtof(data[i].fields[j], NULL);
         }
     }

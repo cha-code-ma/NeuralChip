@@ -1,0 +1,20 @@
+{
+    "configurations": [
+        {
+            "name": "Linux",
+            "includePath": [
+                "${workspaceFolder}/source/simulation/include",
+                "${workspaceFolder}/source/simulation/include/glad",
+                "${workspaceFolder}/source/simulation/include/KHR",
+                "${workspaceFolder}/source/simulation/glfw-3.5.1/include",
+                "${workspaceFolder}/source/simulation/glfw-3.5.1/include/GLFW"
+            ],
+            "defines": [],
+            "compilerPath": "/usr/bin/gcc",
+            "cStandard": "c17",
+            "cppStandard": "c++17",
+            "intelliSenseMode": "linux-gcc-x64"
+        }
+    ],
+    "version": 4
+}

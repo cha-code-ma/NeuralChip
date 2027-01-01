@@ -42,7 +42,7 @@ Possible electronics that may be used:
 - servomotor
 
 ## Simulation / Game
-
+Since the whole neural network is coded in C and shaders / 3D projection has been an instrest of mine, I will try to 
 
 ## Build / Run
 This is an explanation for linux users.
